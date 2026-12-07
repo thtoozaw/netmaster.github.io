@@ -172,6 +172,9 @@
                 <button onclick="switchMode('vlsm')" id="tab-vlsm" class="mode-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer text-slate-400 hover:text-white hover:bg-slate-800/60">
                     <span>🧩 VLSM Designer</span>
                 </button>
+                <button onclick="switchMode('binary')" id="tab-binary" class="mode-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer text-cyan-300 hover:text-cyan-200 hover:bg-cyan-500/10 border border-cyan-500/30">
+                    <span>🔢 Binary Lab</span>
+                </button>
                 <button onclick="switchMode('challenge')" id="tab-challenge" class="mode-tab col-span-2 sm:col-span-1 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer text-amber-300 hover:text-amber-200 hover:bg-amber-500/10 border border-amber-500/30">
                     <span>🏆 50Q Challenge</span>
                 </button>
@@ -839,6 +842,241 @@
             </div>
         </section>
 
+        <!-- ===================================================================== -->
+        <!-- MODE 6: BINARY LAB (Binary Blitz Arcade + Binary <-> Decimal Test)    -->
+        <!-- ===================================================================== -->
+        <section id="view-binary" class="game-view hidden">
+            <div class="max-w-5xl mx-auto space-y-6">
+
+                <!-- Sub-mode Switcher Header -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                                BASE-2 FLUENCY ARENA
+                            </span>
+                            <span class="text-xs text-slate-400">Master 8-bit powers of 2</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-white mt-1">Binary Lab &amp; Cisco-Style Arcade</h2>
+                    </div>
+
+                    <div class="flex bg-slate-950 p-1.5 rounded-xl border border-slate-800 gap-1 self-start sm:self-auto">
+                        <button onclick="switchBinarySubMode('blitz')" id="subtab-blitz" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-cyan-600 text-white shadow transition cursor-pointer">
+                            🎮 Binary Blitz Game
+                        </button>
+                        <button onclick="switchBinarySubMode('test')" id="subtab-test" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+                            📝 Binary ↔ Decimal Test
+                        </button>
+                    </div>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- SUB-MODE A: BINARY BLITZ ARCADE GAME (Cisco Binary Game Style)  -->
+                <!-- =============================================================== -->
+                <div id="binary-panel-blitz" class="bg-slate-900/95 border border-cyan-500/30 rounded-2xl p-5 sm:p-7 shadow-2xl">
+                    <!-- Arcade Telemetry Bar -->
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Arcade Score</div>
+                            <div class="text-xl font-mono font-extrabold text-cyan-400 mt-0.5" id="blitz-score">0</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">High Score</div>
+                            <div class="text-xl font-mono font-extrabold text-amber-400 mt-0.5" id="blitz-highscore">0</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Level / Speed</div>
+                            <div class="text-xl font-mono font-extrabold text-indigo-400 mt-0.5" id="blitz-level">LVL 1</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Rows Cleared</div>
+                            <div class="text-xl font-mono font-extrabold text-emerald-400 mt-0.5" id="blitz-cleared">0</div>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1 p-3 rounded-xl bg-slate-950 border border-slate-800 text-center">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Combo</div>
+                            <div class="text-xl font-mono font-extrabold text-rose-400 mt-0.5" id="blitz-combo">1x</div>
+                        </div>
+                    </div>
+
+                    <!-- Arcade Controls & Bit-Weight Toggle -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-800">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="startBinaryBlitz()" id="blitz-start-btn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                                ▶ Start Game
+                            </button>
+                            <button onclick="togglePauseBinaryBlitz()" id="blitz-pause-btn" disabled class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                                ⏸ Pause
+                            </button>
+                            <button onclick="spawnBlitzRow()" id="blitz-spawn-btn" disabled class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-cyan-300 border border-cyan-500/30 font-semibold text-xs sm:text-sm transition cursor-pointer" title="Spawn next row immediately for bonus points">
+                                + Spawn Row
+                            </button>
+                        </div>
+
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs text-slate-300 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+                            <input type="checkbox" id="blitz-show-weights" checked onchange="renderBlitzBoard()" class="w-4 h-4 rounded accent-cyan-500">
+                            <span>Show Bit Weights (<span class="font-mono text-cyan-400">128..1</span>)</span>
+                        </label>
+                    </div>
+
+                    <!-- Place-Value Header Bar (128 64 32 16 8 4 2 1 | Target) -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-t-xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 font-mono text-xs">
+                        <div class="grid grid-cols-8 gap-1 sm:gap-2 flex-1 max-w-xl text-center">
+                            <span class="py-1 rounded bg-indigo-500/15 text-indigo-300 font-bold">128</span>
+                            <span class="py-1 rounded bg-indigo-500/15 text-indigo-300 font-bold">64</span>
+                            <span class="py-1 rounded bg-indigo-500/15 text-indigo-300 font-bold">32</span>
+                            <span class="py-1 rounded bg-indigo-500/15 text-indigo-300 font-bold">16</span>
+                            <span class="py-1 rounded bg-cyan-500/15 text-cyan-300 font-bold">8</span>
+                            <span class="py-1 rounded bg-cyan-500/15 text-cyan-300 font-bold">4</span>
+                            <span class="py-1 rounded bg-cyan-500/15 text-cyan-300 font-bold">2</span>
+                            <span class="py-1 rounded bg-cyan-500/15 text-cyan-300 font-bold">1</span>
+                        </div>
+                        <div class="w-28 sm:w-36 text-center text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
+                            Decimal Value
+                        </div>
+                    </div>
+
+                    <!-- Stacking Well Container (Max 8 Rows) -->
+                    <div class="relative bg-slate-950/90 border-x border-b border-slate-800 rounded-b-xl min-h-[430px] p-3 sm:p-5 flex flex-col justify-end overflow-hidden">
+                        <!-- Danger Line Indicator at top (Row 8 limit) -->
+                        <div class="absolute top-3 left-3 right-3 border-b-2 border-dashed border-rose-500/40 flex justify-between items-center pb-1 pointer-events-none">
+                            <span class="text-[10px] font-mono uppercase tracking-wider text-rose-400/80 font-bold">⚠ Overflow Danger Line (Max 8 Rows)</span>
+                            <span class="text-[10px] font-mono text-slate-500" id="blitz-stack-count">Stack: 0 / 8</span>
+                        </div>
+
+                        <!-- Spawn Progress Bar -->
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-slate-900">
+                            <div id="blitz-spawn-progress" class="h-full bg-gradient-to-r from-cyan-400 to-indigo-500 transition-all duration-100" style="width: 0%"></div>
+                        </div>
+
+                        <!-- Active Rows Stack -->
+                        <div id="blitz-stack-container" class="space-y-2.5 mt-7 relative z-10">
+                            <!-- Rows injected dynamically -->
+                        </div>
+
+                        <!-- Overlay Screen (Start / Pause / Game Over) -->
+                        <div id="blitz-overlay" class="absolute inset-0 z-20 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+                            <div class="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-2xl mb-3">
+                                👾
+                            </div>
+                            <h3 class="text-2xl font-extrabold text-white" id="blitz-overlay-title">Binary Blitz Arcade</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 max-w-md mt-2 leading-relaxed" id="blitz-overlay-desc">
+                                Clear rising 8-bit rows before the stack overflows! Toggle <strong class="text-cyan-400">0/1 bits</strong> to match target decimal numbers, or calculate the <strong class="text-amber-400">decimal value</strong> of preset binary rows.
+                            </p>
+                            <div id="blitz-final-stats" class="hidden mt-4 px-5 py-3 rounded-xl bg-slate-900 border border-slate-800 font-mono text-xs text-slate-200"></div>
+                            <button onclick="startBinaryBlitz()" id="blitz-overlay-btn" class="mt-5 px-7 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/25 transition cursor-pointer">
+                                Launch Binary Blitz →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Arcade Legend -->
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                        <div>
+                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-cyan-400 mr-1"></span> <strong>Bit-Toggle Row:</strong> Click bits to sum up to the target decimal.
+                        </div>
+                        <div>
+                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 mr-1"></span> <strong>Decode Row:</strong> Type the decimal sum of the lit <code class="text-amber-300">1</code> bits &amp; press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-200">Enter</kbd>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =============================================================== -->
+                <!-- SUB-MODE B: BINARY <-> DECIMAL CONVERSION TEST                  -->
+                <!-- =============================================================== -->
+                <div id="binary-panel-test" class="hidden bg-slate-900/95 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+                    <!-- Test Configuration Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-800">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Direction:</span>
+                            <button onclick="setBinTestDirection('mixed')" id="bdir-mixed" class="bdir-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white cursor-pointer">
+                                Mixed
+                            </button>
+                            <button onclick="setBinTestDirection('bin2dec')" id="bdir-bin2dec" class="bdir-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">
+                                Binary → Decimal
+                            </button>
+                            <button onclick="setBinTestDirection('dec2bin')" id="bdir-dec2bin" class="bdir-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer">
+                                Decimal → Binary
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Format:</span>
+                            <select id="btest-width" onchange="generateBinaryTestQuestion()" class="bg-slate-950 text-slate-200 text-xs font-mono rounded-lg px-3 py-1.5 border border-slate-700 focus:outline-none focus:border-cyan-500 cursor-pointer">
+                                <option value="8" selected>8-Bit Octet (0 – 255)</option>
+                                <option value="32">32-Bit IPv4 Dotted-Quad</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Question Card -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30" id="btest-badge">
+                                BINARY → DECIMAL
+                            </span>
+                            <span class="text-xs font-mono text-slate-400" id="btest-streak-badge">Streak: 0 🔥</span>
+                        </div>
+
+                        <h3 class="text-lg sm:text-xl font-bold text-white" id="btest-prompt">
+                            Convert this 8-bit binary octet into its decimal value:
+                        </h3>
+
+                        <!-- Target Display Box -->
+                        <div class="mt-4 p-5 rounded-xl bg-slate-950 border border-slate-800">
+                            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mb-1" id="btest-given-label">Given Value</div>
+                            <div class="text-2xl sm:text-3xl font-mono font-bold text-cyan-400 tracking-wider break-all" id="btest-target">
+                                11000000
+                            </div>
+
+                            <!-- Interactive Clickable 8-Bit Helper Switchboard (for 8-bit Dec->Bin mode) -->
+                            <div id="btest-bit-switches-wrap" class="hidden mt-4 pt-4 border-t border-slate-800/80">
+                                <div class="text-[11px] text-slate-400 mb-2 flex items-center justify-between">
+                                    <span>Interactive Bit Toggles (click bits to build your 8-bit binary answer):</span>
+                                    <span class="font-mono text-emerald-400" id="btest-switch-sum">Current Sum: 0</span>
+                                </div>
+                                <div class="grid grid-cols-8 gap-1.5 sm:gap-2 max-w-lg font-mono" id="btest-bit-switches">
+                                    <!-- 8 interactive buttons injected by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Answer Input -->
+                    <div class="space-y-3">
+                        <label for="btest-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400" id="btest-input-label">
+                            Your Answer:
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="btest-input" autocomplete="off" spellcheck="false"
+                                class="flex-1 px-4 py-3.5 rounded-xl bg-slate-950 border-2 border-slate-700 font-mono text-base sm:text-lg text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 transition"
+                                placeholder="e.g., 192">
+                            <button onclick="checkBinaryTestAnswer()" id="btest-submit-btn"
+                                class="px-6 py-3.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm shadow-lg shadow-cyan-600/25 transition cursor-pointer whitespace-nowrap">
+                                Check Answer ↵
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Banner -->
+                    <div id="btest-feedback" class="hidden mt-5 p-4 rounded-xl border text-sm"></div>
+
+                    <!-- Footer Actions & Place Value Breakdown -->
+                    <div class="mt-6 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="toggleExplanation('btest')" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                            <span>Show Place-Value Breakdown</span>
+                        </button>
+                        <button onclick="generateBinaryTestQuestion()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
+                            Next Question →
+                        </button>
+                    </div>
+
+                    <div id="btest-explanation" class="hidden mt-4 p-4 rounded-xl bg-slate-950/90 border border-slate-800 text-xs font-mono text-slate-300 space-y-2 leading-relaxed"></div>
+                </div>
+
+            </div>
+        </section>
+
     </main>
 
     <!-- ========================================================================= -->
@@ -986,6 +1224,14 @@
             ccnaSolved: false,
             currentVlsm: null,
             vlsmSolved: false,
+            binaryLab: {
+                subMode: 'blitz',
+                testDirection: 'mixed',
+                currentTest: null,
+                testSolved: false,
+                testStreak: 0,
+                switchBits: [0, 0, 0, 0, 0, 0, 0, 0]
+            },
             challenge: {
                 active: false,
                 studentName: '',
@@ -1052,11 +1298,18 @@
         function switchMode(mode) {
             gameState.currentMode = mode;
 
+            // Pause Binary Blitz automatically if user navigates away from Binary Lab
+            if (mode !== 'binary' && blitzState.running && !blitzState.paused) {
+                togglePauseBinaryBlitz();
+            }
+
             // Update tab styles
             document.querySelectorAll('.mode-tab').forEach(btn => {
-                btn.classList.remove('bg-indigo-600', 'bg-amber-500', 'text-white', 'text-slate-950', 'shadow-md', 'shadow-indigo-600/25');
+                btn.classList.remove('bg-indigo-600', 'bg-amber-500', 'bg-cyan-600', 'text-white', 'text-slate-950', 'shadow-md', 'shadow-indigo-600/25');
                 if (btn.id === 'tab-challenge') {
                     btn.classList.add('text-amber-300', 'hover:text-amber-200', 'hover:bg-amber-500/10');
+                } else if (btn.id === 'tab-binary') {
+                    btn.classList.add('text-cyan-300', 'hover:text-cyan-200', 'hover:bg-cyan-500/10');
                 } else {
                     btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800/60');
                 }
@@ -1065,6 +1318,9 @@
             if (mode === 'challenge') {
                 activeTab.classList.remove('text-amber-300', 'hover:text-amber-200', 'hover:bg-amber-500/10');
                 activeTab.classList.add('bg-amber-500', 'text-slate-950', 'shadow-md');
+            } else if (mode === 'binary') {
+                activeTab.classList.remove('text-cyan-300', 'hover:text-cyan-200', 'hover:bg-cyan-500/10');
+                activeTab.classList.add('bg-cyan-600', 'text-white', 'shadow-md');
             } else {
                 activeTab.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800/60');
                 activeTab.classList.add('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-600/25');
@@ -2542,7 +2798,527 @@
         }
 
         // =========================================================================
-        // 9. KEYBOARD SHORTCUTS & INITIALIZATION
+        // 9. BINARY LAB: BINARY BLITZ ARCADE & BINARY <-> DECIMAL TEST
+        // =========================================================================
+        const BIT_WEIGHTS = [128, 64, 32, 16, 8, 4, 2, 1];
+
+        function switchBinarySubMode(sub) {
+            gameState.binaryLab.subMode = sub;
+            const blitzBtn = document.getElementById('subtab-blitz');
+            const testBtn = document.getElementById('subtab-test');
+            const blitzPanel = document.getElementById('binary-panel-blitz');
+            const testPanel = document.getElementById('binary-panel-test');
+
+            if (sub === 'blitz') {
+                blitzBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-cyan-600 text-white shadow transition cursor-pointer';
+                testBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+                blitzPanel.classList.remove('hidden');
+                testPanel.classList.add('hidden');
+            } else {
+                if (blitzState.running && !blitzState.paused) {
+                    togglePauseBinaryBlitz();
+                }
+                testBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-cyan-600 text-white shadow transition cursor-pointer';
+                blitzBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+                testPanel.classList.remove('hidden');
+                blitzPanel.classList.add('hidden');
+                if (!gameState.binaryLab.currentTest) {
+                    generateBinaryTestQuestion();
+                }
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // 9A. BINARY BLITZ ARCADE ENGINE (Cisco Binary Game Inspired)
+        // -------------------------------------------------------------------------
+        const blitzState = {
+            running: false,
+            paused: false,
+            rows: [],
+            nextRowId: 1,
+            score: 0,
+            highScore: parseInt(localStorage.getItem('netmaster_blitz_highscore') || '0', 10),
+            level: 1,
+            cleared: 0,
+            combo: 1,
+            spawnElapsedMs: 0,
+            spawnIntervalMs: 6500,
+            tickHandle: null,
+            maxRows: 8
+        };
+
+        function createRandomBlitzRow() {
+            // Pick a non-zero 8-bit number (1..255)
+            const target = Math.floor(Math.random() * 255) + 1;
+            // 65% Bit-Toggle rows (Decimal -> Binary), 35% Decode rows (Binary -> Decimal)
+            const type = Math.random() < 0.65 ? 'dec2bin' : 'bin2dec';
+            const targetBits = target.toString(2).padStart(8, '0').split('').map(Number);
+
+            return {
+                id: blitzState.nextRowId++,
+                type,
+                target,
+                bits: type === 'dec2bin' ? [0, 0, 0, 0, 0, 0, 0, 0] : targetBits,
+                inputVal: '',
+                clearing: false
+            };
+        }
+
+        function startBinaryBlitz() {
+            clearInterval(blitzState.tickHandle);
+            blitzState.running = true;
+            blitzState.paused = false;
+            blitzState.rows = [];
+            blitzState.score = 0;
+            blitzState.level = 1;
+            blitzState.cleared = 0;
+            blitzState.combo = 1;
+            blitzState.spawnElapsedMs = 0;
+            blitzState.spawnIntervalMs = 6500;
+
+            document.getElementById('blitz-overlay').classList.add('hidden');
+            document.getElementById('blitz-pause-btn').disabled = false;
+            document.getElementById('blitz-pause-btn').textContent = '⏸ Pause';
+            document.getElementById('blitz-spawn-btn').disabled = false;
+            document.getElementById('blitz-start-btn').textContent = '↻ Restart';
+
+            // Seed 3 initial rows
+            blitzState.rows.push(createRandomBlitzRow());
+            blitzState.rows.push(createRandomBlitzRow());
+            blitzState.rows.push(createRandomBlitzRow());
+
+            updateBlitzHud();
+            renderBlitzBoard();
+
+            blitzState.tickHandle = setInterval(() => {
+                if (!blitzState.running || blitzState.paused) return;
+
+                blitzState.spawnElapsedMs += 100;
+                const pct = Math.min(100, (blitzState.spawnElapsedMs / blitzState.spawnIntervalMs) * 100);
+                document.getElementById('blitz-spawn-progress').style.width = `${pct}%`;
+
+                if (blitzState.spawnElapsedMs >= blitzState.spawnIntervalMs) {
+                    blitzState.spawnElapsedMs = 0;
+                    pushNewBlitzRow(false);
+                }
+            }, 100);
+        }
+
+        function togglePauseBinaryBlitz() {
+            if (!blitzState.running) return;
+            blitzState.paused = !blitzState.paused;
+            const overlay = document.getElementById('blitz-overlay');
+            const pauseBtn = document.getElementById('blitz-pause-btn');
+
+            if (blitzState.paused) {
+                pauseBtn.textContent = '▶ Resume';
+                document.getElementById('blitz-overlay-title').textContent = 'Game Paused';
+                document.getElementById('blitz-overlay-desc').textContent = 'Take a breather! Click Resume to continue clearing 8-bit rows.';
+                document.getElementById('blitz-final-stats').classList.add('hidden');
+                const btn = document.getElementById('blitz-overlay-btn');
+                btn.textContent = '▶ Resume Game';
+                btn.onclick = togglePauseBinaryBlitz;
+                overlay.classList.remove('hidden');
+            } else {
+                pauseBtn.textContent = '⏸ Pause';
+                overlay.classList.add('hidden');
+                const btn = document.getElementById('blitz-overlay-btn');
+                btn.textContent = 'Launch Binary Blitz →';
+                btn.onclick = startBinaryBlitz;
+            }
+        }
+
+        function spawnBlitzRow() {
+            if (!blitzState.running || blitzState.paused) return;
+            blitzState.spawnElapsedMs = 0;
+            pushNewBlitzRow(true);
+        }
+
+        function pushNewBlitzRow(manualBonus) {
+            if (blitzState.rows.length >= blitzState.maxRows) {
+                triggerBlitzGameOver();
+                return;
+            }
+            if (manualBonus) {
+                blitzState.score += 10;
+            }
+            blitzState.rows.unshift(createRandomBlitzRow());
+            updateBlitzHud();
+            renderBlitzBoard();
+        }
+
+        function toggleBlitzBit(rowId, bitIdx) {
+            if (!blitzState.running || blitzState.paused) return;
+            const row = blitzState.rows.find(r => r.id === rowId);
+            if (!row || row.type !== 'dec2bin' || row.clearing) return;
+
+            row.bits[bitIdx] = row.bits[bitIdx] === 1 ? 0 : 1;
+            const currentSum = row.bits.reduce((acc, bit, idx) => acc + (bit ? BIT_WEIGHTS[idx] : 0), 0);
+
+            if (currentSum === row.target) {
+                clearBlitzRow(row);
+            } else {
+                renderBlitzBoard();
+            }
+        }
+
+        function handleBlitzDecodeInput(rowId, value) {
+            if (!blitzState.running || blitzState.paused) return;
+            const row = blitzState.rows.find(r => r.id === rowId);
+            if (!row || row.type !== 'bin2dec' || row.clearing) return;
+
+            row.inputVal = value;
+            const parsed = parseInt(value.trim(), 10);
+            if (!isNaN(parsed) && parsed === row.target) {
+                clearBlitzRow(row);
+            }
+        }
+
+        function clearBlitzRow(row) {
+            row.clearing = true;
+            renderBlitzBoard();
+
+            const points = 50 * blitzState.level * blitzState.combo;
+            blitzState.score += points;
+            blitzState.cleared++;
+            blitzState.combo = Math.min(8, blitzState.combo + 1);
+
+            if (blitzState.score > blitzState.highScore) {
+                blitzState.highScore = blitzState.score;
+                localStorage.setItem('netmaster_blitz_highscore', String(blitzState.highScore));
+            }
+
+            // Level up every 5 cleared rows
+            const newLevel = Math.floor(blitzState.cleared / 5) + 1;
+            if (newLevel > blitzState.level) {
+                blitzState.level = newLevel;
+                blitzState.spawnIntervalMs = Math.max(2200, 6500 - (blitzState.level - 1) * 550);
+            }
+
+            // Award global XP as well
+            recordScore(true, 10);
+
+            setTimeout(() => {
+                blitzState.rows = blitzState.rows.filter(r => r.id !== row.id);
+                // Keep at least 1 row in play so player never waits idle
+                if (blitzState.rows.length === 0 && blitzState.running) {
+                    blitzState.rows.push(createRandomBlitzRow());
+                    blitzState.spawnElapsedMs = 0;
+                }
+                updateBlitzHud();
+                renderBlitzBoard();
+            }, 180);
+        }
+
+        function triggerBlitzGameOver() {
+            blitzState.running = false;
+            clearInterval(blitzState.tickHandle);
+            document.getElementById('blitz-pause-btn').disabled = true;
+            document.getElementById('blitz-spawn-btn').disabled = true;
+
+            const overlay = document.getElementById('blitz-overlay');
+            document.getElementById('blitz-overlay-title').textContent = 'Stack Overflow — Game Over!';
+            document.getElementById('blitz-overlay-desc').textContent = 'The 8-bit register stack reached capacity. Train your base-2 speed and try to beat your record!';
+            const statsEl = document.getElementById('blitz-final-stats');
+            statsEl.innerHTML = `Final Score: <strong class="text-cyan-400">${blitzState.score}</strong> &nbsp;|&nbsp; Level: <strong class="text-indigo-400">${blitzState.level}</strong> &nbsp;|&nbsp; Rows Cleared: <strong class="text-emerald-400">${blitzState.cleared}</strong>`;
+            statsEl.classList.remove('hidden');
+
+            const btn = document.getElementById('blitz-overlay-btn');
+            btn.textContent = '↻ Play Again';
+            btn.onclick = startBinaryBlitz;
+            overlay.classList.remove('hidden');
+        }
+
+        function updateBlitzHud() {
+            document.getElementById('blitz-score').textContent = blitzState.score.toLocaleString();
+            document.getElementById('blitz-highscore').textContent = blitzState.highScore.toLocaleString();
+            document.getElementById('blitz-level').textContent = `LVL ${blitzState.level}`;
+            document.getElementById('blitz-cleared').textContent = blitzState.cleared;
+            document.getElementById('blitz-combo').textContent = `${blitzState.combo}x`;
+            document.getElementById('blitz-stack-count').textContent = `Stack: ${blitzState.rows.length} / ${blitzState.maxRows}`;
+        }
+
+        function renderBlitzBoard() {
+            const container = document.getElementById('blitz-stack-container');
+            const showWeights = document.getElementById('blitz-show-weights').checked;
+            updateBlitzHud();
+
+            // Preserve active input focus if user is typing in a bin2dec row
+            const activeEl = document.activeElement;
+            const activeRowId = activeEl && activeEl.dataset && activeEl.dataset.blitzInputId
+                ? parseInt(activeEl.dataset.blitzInputId, 10)
+                : null;
+
+            container.innerHTML = blitzState.rows.map(row => {
+                const rowBg = row.clearing
+                    ? 'bg-emerald-500/30 border-emerald-400 scale-[1.01]'
+                    : (row.type === 'dec2bin'
+                        ? 'bg-slate-900/95 border-cyan-500/30 hover:border-cyan-400/60'
+                        : 'bg-slate-900/95 border-amber-500/30 hover:border-amber-400/60');
+
+                const bitsHtml = row.bits.map((bit, idx) => {
+                    const weightTag = showWeights
+                        ? `<span class="block text-[9px] leading-none opacity-65 mb-0.5">${BIT_WEIGHTS[idx]}</span>`
+                        : '';
+
+                    if (row.type === 'dec2bin') {
+                        const activeCls = bit === 1
+                            ? 'bg-cyan-500 text-slate-950 border-cyan-300 shadow-md shadow-cyan-500/25 font-extrabold'
+                            : 'bg-slate-950 text-slate-400 border-slate-700 hover:border-slate-500';
+                        return `
+                            <button type="button" onclick="toggleBlitzBit(${row.id}, ${idx})"
+                                class="py-1.5 sm:py-2 rounded-lg border font-mono text-sm sm:text-base transition cursor-pointer select-none ${activeCls}">
+                                ${weightTag}<span>${bit}</span>
+                            </button>
+                        `;
+                    } else {
+                        const presetCls = bit === 1
+                            ? 'bg-amber-500/25 text-amber-300 border-amber-400/50 font-extrabold'
+                            : 'bg-slate-950/80 text-slate-500 border-slate-800';
+                        return `
+                            <div class="py-1.5 sm:py-2 rounded-lg border font-mono text-sm sm:text-base text-center select-none ${presetCls}">
+                                ${weightTag}<span>${bit}</span>
+                            </div>
+                        `;
+                    }
+                }).join('');
+
+                const rightControl = row.type === 'dec2bin'
+                    ? `<div class="w-28 sm:w-36 px-3 py-2 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-center font-mono">
+                           <div class="text-[9px] uppercase tracking-wider text-cyan-300">Make Decimal</div>
+                           <div class="text-lg sm:text-xl font-extrabold text-white leading-tight">${row.target}</div>
+                       </div>`
+                    : `<div class="w-28 sm:w-36">
+                           <input type="number" min="0" max="255" data-blitz-input-id="${row.id}"
+                               value="${row.inputVal}"
+                               oninput="handleBlitzDecodeInput(${row.id}, this.value)"
+                               placeholder="0-255"
+                               class="w-full px-2.5 py-2.5 rounded-xl bg-slate-950 border-2 border-amber-500/50 focus:border-amber-400 focus:outline-none font-mono text-center text-base sm:text-lg font-bold text-amber-300 placeholder-slate-600">
+                       </div>`;
+
+                return `
+                    <div class="p-2.5 sm:p-3 rounded-xl border transition-all duration-150 flex items-center justify-between gap-2 sm:gap-4 ${rowBg}">
+                        <div class="grid grid-cols-8 gap-1 sm:gap-2 flex-1 max-w-xl">
+                            ${bitsHtml}
+                        </div>
+                        ${rightControl}
+                    </div>
+                `;
+            }).join('');
+
+            if (activeRowId !== null) {
+                const restored = container.querySelector(`input[data-blitz-input-id="${activeRowId}"]`);
+                if (restored) {
+                    restored.focus();
+                    const len = restored.value.length;
+                    restored.setSelectionRange(len, len);
+                }
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // 9B. BINARY <-> DECIMAL CONVERSION TEST ENGINE
+        // -------------------------------------------------------------------------
+        function setBinTestDirection(dir) {
+            gameState.binaryLab.testDirection = dir;
+            document.querySelectorAll('.bdir-btn').forEach(btn => {
+                btn.className = 'bdir-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white cursor-pointer';
+            });
+            document.getElementById(`bdir-${dir}`).className = 'bdir-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white cursor-pointer';
+            generateBinaryTestQuestion();
+        }
+
+        function generateBinaryTestQuestion() {
+            const lab = gameState.binaryLab;
+            lab.testSolved = false;
+            lab.switchBits = [0, 0, 0, 0, 0, 0, 0, 0];
+
+            const width = document.getElementById('btest-width').value; // '8' or '32'
+            let dir = lab.testDirection;
+            if (dir === 'mixed') {
+                dir = Math.random() < 0.5 ? 'bin2dec' : 'dec2bin';
+            }
+
+            if (width === '8') {
+                const decVal = Math.floor(Math.random() * 255) + 1;
+                const binVal = decVal.toString(2).padStart(8, '0');
+                const activeWeights = BIT_WEIGHTS.filter((_, i) => binVal[i] === '1');
+
+                if (dir === 'bin2dec') {
+                    lab.currentTest = {
+                        width: '8',
+                        dir,
+                        given: binVal,
+                        answer: String(decVal),
+                        breakdown: `Active 1-bits from left to right (128..1): <span class="text-cyan-300">${activeWeights.join(' + ')}</span> = <span class="text-emerald-400 font-bold">${decVal}</span>.`
+                    };
+                    document.getElementById('btest-badge').textContent = '8-BIT BINARY → DECIMAL';
+                    document.getElementById('btest-prompt').textContent = 'Convert this 8-bit binary octet into its decimal value (0–255):';
+                    document.getElementById('btest-given-label').textContent = 'Binary Octet';
+                    document.getElementById('btest-target').textContent = `${binVal.slice(0, 4)} ${binVal.slice(4)}`;
+                    document.getElementById('btest-input-label').textContent = 'Decimal Value:';
+                    document.getElementById('btest-input').placeholder = 'e.g., 192';
+                    document.getElementById('btest-bit-switches-wrap').classList.add('hidden');
+                } else {
+                    lab.currentTest = {
+                        width: '8',
+                        dir,
+                        given: String(decVal),
+                        answer: binVal,
+                        breakdown: `Decompose ${decVal} into powers of 2: <span class="text-cyan-300">${decVal} = ${activeWeights.join(' + ')}</span> → 8-bit binary = <span class="text-emerald-400 font-bold">${binVal}</span>.`
+                    };
+                    document.getElementById('btest-badge').textContent = 'DECIMAL → 8-BIT BINARY';
+                    document.getElementById('btest-prompt').textContent = 'Convert this decimal number into an 8-bit binary string (or use the switches below):';
+                    document.getElementById('btest-given-label').textContent = 'Decimal Number';
+                    document.getElementById('btest-target').textContent = String(decVal);
+                    document.getElementById('btest-input-label').textContent = '8-Bit Binary Output:';
+                    document.getElementById('btest-input').placeholder = 'e.g., 11000000';
+                    document.getElementById('btest-bit-switches-wrap').classList.remove('hidden');
+                    renderBinaryTestSwitches();
+                }
+            } else {
+                // 32-Bit Dotted-Quad IPv4 Address
+                const octets = [
+                    [10, 172, 192][Math.floor(Math.random() * 3)],
+                    Math.floor(Math.random() * 256),
+                    Math.floor(Math.random() * 256),
+                    Math.floor(Math.random() * 254) + 1
+                ];
+                const decIp = octets.join('.');
+                const binIp = octets.map(o => o.toString(2).padStart(8, '0')).join('.');
+                const octetBreakdown = octets.map(o => `${o} = <span class="text-cyan-300">${o.toString(2).padStart(8, '0')}</span>`).join(' &nbsp;|&nbsp; ');
+
+                document.getElementById('btest-bit-switches-wrap').classList.add('hidden');
+
+                if (dir === 'bin2dec') {
+                    lab.currentTest = {
+                        width: '32',
+                        dir,
+                        given: binIp,
+                        answer: decIp,
+                        breakdown: `Convert each 8-bit octet separately: ${octetBreakdown} → <span class="text-emerald-400 font-bold">${decIp}</span>.`
+                    };
+                    document.getElementById('btest-badge').textContent = '32-BIT BINARY → IPv4 DECIMAL';
+                    document.getElementById('btest-prompt').textContent = 'Convert this 32-bit binary IPv4 address into dotted-decimal notation:';
+                    document.getElementById('btest-given-label').textContent = '32-Bit Dotted Binary';
+                    document.getElementById('btest-target').textContent = binIp;
+                    document.getElementById('btest-input-label').textContent = 'Dotted-Decimal IPv4 Address:';
+                    document.getElementById('btest-input').placeholder = 'e.g., 192.168.10.25';
+                } else {
+                    lab.currentTest = {
+                        width: '32',
+                        dir,
+                        given: decIp,
+                        answer: binIp,
+                        breakdown: `Convert each decimal octet to 8 bits: ${octetBreakdown}.`
+                    };
+                    document.getElementById('btest-badge').textContent = 'IPv4 DECIMAL → 32-BIT BINARY';
+                    document.getElementById('btest-prompt').textContent = 'Convert this IPv4 address into 32-bit dotted-binary notation:';
+                    document.getElementById('btest-given-label').textContent = 'IPv4 Address';
+                    document.getElementById('btest-target').textContent = decIp;
+                    document.getElementById('btest-input-label').textContent = '32-Bit Dotted Binary (8 bits per octet):';
+                    document.getElementById('btest-input').placeholder = '11000000.10101000.00001010.00011001';
+                }
+            }
+
+            const input = document.getElementById('btest-input');
+            input.value = '';
+            input.classList.remove('border-emerald-500', 'border-rose-500', 'bg-emerald-950/20', 'bg-rose-950/20');
+            input.classList.add('border-slate-700');
+            input.focus();
+
+            document.getElementById('btest-feedback').classList.add('hidden');
+            const expEl = document.getElementById('btest-explanation');
+            expEl.classList.add('hidden');
+            expEl.innerHTML = `<div class="text-cyan-300 font-bold mb-1">Place-Value Breakdown:</div><div>${lab.currentTest.breakdown}</div>`;
+        }
+
+        function renderBinaryTestSwitches() {
+            const bits = gameState.binaryLab.switchBits;
+            const sum = bits.reduce((acc, b, idx) => acc + (b ? BIT_WEIGHTS[idx] : 0), 0);
+            document.getElementById('btest-switch-sum').textContent = `Current Sum: ${sum}`;
+
+            document.getElementById('btest-bit-switches').innerHTML = bits.map((b, idx) => `
+                <button type="button" onclick="toggleBinaryTestSwitch(${idx})"
+                    class="py-2 rounded-lg border text-center transition cursor-pointer ${b === 1 ? 'bg-cyan-500 text-slate-950 border-cyan-300 font-extrabold' : 'bg-slate-900 text-slate-400 border-slate-700 hover:border-slate-500'}">
+                    <span class="block text-[9px] opacity-75">${BIT_WEIGHTS[idx]}</span>
+                    <span class="text-sm">${b}</span>
+                </button>
+            `).join('');
+        }
+
+        function toggleBinaryTestSwitch(idx) {
+            const lab = gameState.binaryLab;
+            lab.switchBits[idx] = lab.switchBits[idx] === 1 ? 0 : 1;
+            renderBinaryTestSwitches();
+            document.getElementById('btest-input').value = lab.switchBits.join('');
+        }
+
+        function checkBinaryTestAnswer() {
+            const lab = gameState.binaryLab;
+            const q = lab.currentTest;
+            if (!q) return;
+
+            const input = document.getElementById('btest-input');
+            const raw = input.value.trim();
+            const fb = document.getElementById('btest-feedback');
+
+            if (!raw) {
+                fb.className = 'mt-5 p-4 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-200 text-sm';
+                fb.textContent = 'Please enter an answer before checking.';
+                fb.classList.remove('hidden');
+                return;
+            }
+
+            let isCorrect = false;
+            if (q.width === '8') {
+                if (q.dir === 'bin2dec') {
+                    isCorrect = (parseInt(raw, 10) === parseInt(q.answer, 10));
+                } else {
+                    const cleaned = raw.replace(/\s+/g, '');
+                    // Accept either exact 8-bit padded or valid binary value matching target
+                    isCorrect = (/^[01]{1,8}$/.test(cleaned) && parseInt(cleaned, 2) === parseInt(q.given, 10));
+                }
+            } else {
+                if (q.dir === 'bin2dec') {
+                    const uInt = ipToInt(raw);
+                    isCorrect = (uInt !== null && uInt === ipToInt(q.answer));
+                } else {
+                    const normalized = raw.replace(/\s+/g, '');
+                    isCorrect = (normalized === q.answer);
+                }
+            }
+
+            fb.classList.remove('hidden');
+            input.classList.remove('border-slate-700', 'border-emerald-500', 'border-rose-500', 'bg-emerald-950/20', 'bg-rose-950/20');
+
+            if (isCorrect) {
+                input.classList.add('border-emerald-500', 'bg-emerald-950/20');
+                fb.className = 'mt-5 p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 text-sm flex items-center justify-between animate-pop';
+                fb.innerHTML = `
+                    <div><span class="font-bold text-emerald-400">✓ Spot On!</span> Answer: <span class="font-mono font-bold text-white">${q.answer}</span></div>
+                    <button onclick="generateBinaryTestQuestion()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer">Next →</button>
+                `;
+                if (!lab.testSolved) {
+                    lab.testSolved = true;
+                    lab.testStreak++;
+                    document.getElementById('btest-streak-badge').textContent = `Streak: ${lab.testStreak} 🔥`;
+                    recordScore(true, q.width === '32' ? 30 : 15);
+                }
+            } else {
+                input.classList.add('border-rose-500', 'bg-rose-950/20');
+                fb.className = 'mt-5 p-4 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-200 text-sm';
+                fb.innerHTML = `<span class="font-bold text-rose-400">✕ Not quite.</span> Review the place-value breakdown below or try again.`;
+                if (!lab.testSolved) {
+                    lab.testStreak = 0;
+                    document.getElementById('btest-streak-badge').textContent = `Streak: 0 🔥`;
+                    recordScore(false, 0);
+                }
+            }
+        }
+
+        // =========================================================================
+        // 10. KEYBOARD SHORTCUTS & INITIALIZATION
         // =========================================================================
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
@@ -2553,6 +3329,7 @@
                     else if (gameState.currentMode === 'table') generateTableProblem();
                     else if (gameState.currentMode === 'ccna') generateCcnaProblem();
                     else if (gameState.currentMode === 'vlsm') generateVlsmProblem();
+                    else if (gameState.currentMode === 'binary' && gameState.binaryLab.subMode === 'test') generateBinaryTestQuestion();
                     else if (gameState.currentMode === 'challenge' && gameState.challenge.active && gameState.challenge.answeredCurrent) {
                         nextChallengeQuestion();
                     }
@@ -2573,6 +3350,10 @@
                 } else if (gameState.currentMode === 'vlsm') {
                     e.preventDefault();
                     checkVlsmPlan();
+                } else if (gameState.currentMode === 'binary' && gameState.binaryLab.subMode === 'test') {
+                    e.preventDefault();
+                    if (gameState.binaryLab.testSolved) generateBinaryTestQuestion();
+                    else checkBinaryTestAnswer();
                 } else if (gameState.currentMode === 'challenge' && gameState.challenge.active) {
                     e.preventDefault();
                     if (gameState.challenge.answeredCurrent) nextChallengeQuestion();
@@ -2582,10 +3363,12 @@
         });
 
         window.onload = function () {
+            document.getElementById('blitz-highscore').textContent = blitzState.highScore.toLocaleString();
             generateDrillProblem();
             generateTableProblem();
             generateCcnaProblem();
             generateVlsmProblem();
+            generateBinaryTestQuestion();
             startTimer();
         };
     </script>
